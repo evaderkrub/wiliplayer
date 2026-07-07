@@ -1,0 +1,42 @@
+#include <stdio.h>
+#include "pico/stdlib.h"
+#include "hardware/gpio.h"
+#include "platform/board.h"
+#include "display/st7796.h"
+
+// PIN-WALKER: drive each LCD line HIGH for 2s, then LOW, one at a time, announcing
+// over serial. Meter/scope each pin AT THE PANEL CONNECTOR — if a pin reads HIGH at
+// the Pico header but not at the panel, that wire is the broken/marginal connection.
+int main(void) {
+    board_init();
+    stdio_init_all();
+    sleep_ms(2000);
+    board_backlight_set(255);
+    printf("\n[pinwalk] LCD pin continuity walker. Meter each pin AT THE PANEL.\n");
+
+    struct { uint pin; const char *name; } lines[] = {
+        { PIN_LCD_DC,   "DC  (G8) " },
+        { PIN_LCD_CS,   "CS  (G9) " },
+        { PIN_LCD_SCLK, "SCK (G10)" },
+        { PIN_LCD_MOSI, "MOSI(G11)" },
+        { PIN_LCD_RST,  "RST (G12)" },
+    };
+    const int N = sizeof(lines) / sizeof(lines[0]);
+    for (int i = 0; i < N; i++) {
+        gpio_init(lines[i].pin);
+        gpio_set_dir(lines[i].pin, GPIO_OUT);
+        gpio_put(lines[i].pin, 0);
+    }
+
+    while (true) {
+        for (int i = 0; i < N; i++) {
+            printf("[pinwalk] %s -> HIGH (3.3V expected at panel)\n", lines[i].name);
+            gpio_put(lines[i].pin, 1);
+            sleep_ms(2000);
+            printf("[pinwalk] %s -> LOW  (0V)\n", lines[i].name);
+            gpio_put(lines[i].pin, 0);
+            sleep_ms(500);
+        }
+        printf("[pinwalk] --- cycle complete ---\n");
+    }
+}

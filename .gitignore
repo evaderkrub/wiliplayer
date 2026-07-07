@@ -1,0 +1,32 @@
+# Build artifacts live out-of-tree at C:\buildfiles, but ignore any local build dirs too
+/build/
+build/
+
+# Large media source — do not commit the 244MB source video
+assets/*.mp4
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Dropbox / editor sync temp artifacts
+*.tmp.*
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+
+# Not for publication: vendor-app reference code with unclear redistribution rights
+experiments/
+
+# SDD scratch (progress ledgers, task briefs, review packages)
+.superpowers/
+
+# IDE build dir
+cmake-build-debug/
